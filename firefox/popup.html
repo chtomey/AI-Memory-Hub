@@ -1,14 +1,17 @@
 <!doctype html><html lang="zh"><meta charset="utf-8">
 <style>
 body{width:350px;margin:20px;color:#163439;background:#f6f8f6;font:14px/1.55 system-ui}h2{letter-spacing:-.6px;margin:0}p,small{color:#526869}button,input{font:inherit;border:1px solid #c7d5d3;background:white;padding:7px;border-radius:7px;color:inherit}button{cursor:pointer}button:hover{border-color:#198374}section{background:white;border:1px solid #dde6e5;border-radius:12px;padding:12px;margin:12px 0}label{display:block;margin:6px 0}#all{background:#096657;color:white}#q{width:100%;box-sizing:border-box}#list{max-height:144px;overflow:auto}#list button{display:block;width:100%;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:4px 0}#note{color:#11695c;overflow-wrap:anywhere}#name{display:block;margin-bottom:6px}
+textarea,select{box-sizing:border-box;width:100%;padding:8px;border:1px solid #c7d5d3;border-radius:7px;font:inherit}#save{color:white;background:#096657}#title{width:100%;box-sizing:border-box;margin:6px 0}section{margin:8px 0}#list{max-height:95px}#settings p{margin:4px 0}
 </style>
 <h2>AI Memory Hub</h2>
-<small>本地对话库 · 仅处理已加载的文字</small>
-<section id="settings"><b>自动归档</b>
-<p>开启后将对话写入浏览器本地库和下载目录，连接桌面端后同步到 Drive、Obsidian 和 MCP。</p>
+<small>3.1 · ChatGPT 手动粘贴或导入官方历史包</small>
+<section><select id="source"><option>ChatGPT</option><option>Gemini</option></select>
+<input id="title" placeholder="笔记标题（可选）">
+<textarea id="body" rows="3" placeholder="在这里按 Ctrl+V 粘贴复制的对话，可修改后保存"></textarea>
+<button id="save">归档粘贴内容</button> <button id="retry">补交本地全部记录</button>
 </section>
-<button id="one">归档当前页</button> <button id="all">归档所有已打开的对话</button>
 <p id="note" role="status"></p>
+<section id="settings"><button id="one">归档当前 Gemini 页</button> <button id="all">全部 Gemini 标签页</button></section>
 <input id="q" placeholder="搜索 ChatGPT 和 Gemini 正文">
 <div id="list"></div>
 <section><b id="name">当前对话</b>

@@ -49,18 +49,31 @@ def files(f):
                 if re.search(r'(^|/)conversations(?:[-_]\d+)?\.json$',n,re.I) or re.search(r'/(?:[^/]*(?:gemini|bard)[^/]*)/[^/]+\.(json|html)$',n,re.I):
                     yield n,z.read(n)
     else:yield f.name,f.read_bytes()
-def sync(f,drive):
+def sync(f,drive,vault=None):
     count=0
     for n,b in files(f):
         h=digest(b)
         rows=list(parse(n,b))
         if not rows:continue
+        history={}
+        if rows[0][0]=='ChatGPT' and b.lstrip().startswith(b'['):
+            for row in rows:
+                if row[5] in ('user','assistant','transcript'):
+                    history.setdefault(row[1],[]).append(row)
+            for cid,items in history.items():
+                items.sort(key=lambda r:float(r[4] or 0))
+                # Keep untrusted export IDs out of filesystem paths.
+                note=[r[:] for r in items]
+                note[0][1]='history-'+key(cid)[:32]
+                stamp=int(f.stat().st_mtime*1000)
+                if vault:publish(note,vault,stamp)
+                publish(note,drive/'Markdown',stamp)
         folder=drive/rows[0][0];folder.mkdir(parents=True,exist_ok=True)
         dest=folder/(h+Path(n).suffix.lower())
         if not dest.exists():
             tmp=dest.with_suffix('.part');tmp.write_bytes(b);tmp.replace(dest)
         if digest(dest.read_bytes())!=h:raise IOError('Drive local copy mismatch')
-        if rows[0][1].startswith(('ChatGPT-','Gemini-')):
+        if b.lstrip().startswith(b'{') and rows[0][1].startswith(('ChatGPT-','Gemini-')):
             snapshot=json.loads(b)
             if isinstance(snapshot,dict):publish(rows,drive/'Markdown',int(snapshot['at']))
         result=subprocess.run(['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=12',os.getenv('MEMORY_HOST','memory-server'),'cd ai-memory-hub && env/bin/python server.py ingest'],input=json.dumps(rows,ensure_ascii=False).encode(),check=True,creationflags=subprocess.CREATE_NO_WINDOW,capture_output=True,timeout=3600)
@@ -81,9 +94,12 @@ if __name__=='__main__':
     from quick import scan, DRIVE
     root=Path(opts.get('downloads',Path.home()/'Downloads'/'AI-Memory'))
     vault=Path(opts.get('vault',Path.home()/'Documents'/'AI Memory Vault'))
+    roots=list(dict.fromkeys([root]+[Path(x) for x in opts.get('extra_downloads',[])]))
+    print('Monitoring',len(roots),'download folders',flush=True)
     while True:
-        try:collect(root,vault,inbox,done)
-        except Exception:traceback.print_exc()
+        for folder in roots:
+            try:collect(folder,vault,inbox,done)
+            except Exception:traceback.print_exc()
         if (base/'enable-drive-import.flag').exists():
             try:scan(DRIVE.parent/'AI Chats Auto Save',base)
             except Exception:traceback.print_exc()
@@ -96,7 +112,7 @@ if __name__=='__main__':
                 with f.open('rb') as fp:h=hashlib.file_digest(fp,'sha256').hexdigest()
                 marker=done/h
                 if marker.exists():cached.touch();continue
-                sync(f,DRIVE)
+                sync(f,DRIVE,vault)
                 marker.touch();cached.touch()
             except Exception:traceback.print_exc()
         if '--once' in sys.argv:break

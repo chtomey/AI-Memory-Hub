@@ -13,7 +13,7 @@ def unpack(data):
     rows=[]
     for i,m in enumerate(data['messages']):
         role=m['role']
-        if role not in ('assistant','user') or not isinstance(m['text'],str):raise ValueError('Invalid message')
+        if role not in ('assistant','user','transcript') or not isinstance(m['text'],str):raise ValueError('Invalid message')
         body=m['text'].strip()
         if not body:continue
         mid=m.get('id') or hashlib.sha256((str(i)+role+body).encode()).hexdigest()

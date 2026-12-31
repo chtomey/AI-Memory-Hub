@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI Memory Hub",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Archive rendered conversations to your own local library. Export Markdown, HTML, JSON or print to PDF.",
   "permissions": [
     "storage",
@@ -9,7 +9,6 @@
     "unlimitedStorage"
   ],
   "host_permissions": [
-    "https://chatgpt.com/*",
     "https://gemini.google.com/*"
   ],
   "action": {
@@ -24,7 +23,6 @@
   "content_scripts": [
     {
       "matches": [
-        "https://chatgpt.com/*",
         "https://gemini.google.com/*"
       ],
       "js": [

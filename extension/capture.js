@@ -1,14 +1,11 @@
-const source=location.hostname==='chatgpt.com'?'ChatGPT':'Gemini'
-const gpt=source==='ChatGPT'
+const source='Gemini'
 function read(){
-  const id=location.pathname.match(gpt?/\/c\/([\w-]+)/:/\/app\/([\w-]+)/)?.[1]
-  if(!id || /temporary-chat=true/.test(location.search))return null
+  const id=location.pathname.match(/\/app\/([\w-]+)/)?.[1]
+  if(!id)return null
   const messages=[]
-  const selector=gpt?'main [data-message-author-role]':'user-query, model-response'
-  for(const el of document.querySelectorAll(selector)){
-    const role=gpt?el.dataset.messageAuthorRole:el.matches('user-query')?'user':'assistant'
-    if(!['user','assistant'].includes(role))continue
-    const parts=el.querySelectorAll(gpt?(role==='assistant'?'.markdown':'.whitespace-pre-wrap'):(role==='user'?'.query-text':'message-content'))
+  for(const el of document.querySelectorAll('user-query, model-response')){
+    const role=el.matches('user-query')?'user':'assistant'
+    const parts=el.querySelectorAll(role==='user'?'.query-text':'message-content')
     const text=(parts.length?Array.from(parts,p=>p.innerText).join('\n\n'):el.innerText)?.trim()
     if(text)messages.push({role,text,id:el.dataset.messageId||''})
   }

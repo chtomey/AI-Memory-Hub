@@ -1,18 +1,21 @@
 const pending=new Map()
 async function archive(data,sender){
-  const host=new URL(sender.url).hostname
-  if(!['chatgpt.com','gemini.google.com'].includes(host)||data.source!==(host==='chatgpt.com'?'ChatGPT':'Gemini')||!/^[\w-]{1,160}$/.test(data.id))throw Error('来源错误')
+  const local=sender.url===chrome.runtime.getURL('popup.html')
+  if(!local && !(new URL(sender.url).origin==='https://gemini.google.com' && data.source==='Gemini'))throw Error('来源错误')
+  if(!['ChatGPT','Gemini'].includes(data.source)||!/^[\w-]{1,160}$/.test(data.id)||data.schema!=='aimh/1')throw Error('格式错误')
+  const {sent,...snapshot}=data
+  data=snapshot
   const key='chat:'+data.source+':'+data.id
   const old=(await chrome.storage.local.get(key))[key]
   const body=JSON.stringify(data.messages)
-  if(old && JSON.stringify(old.messages)===body && old.sent)return {ok:true,note:'已保存，无变化'}
+  if(!local && old && JSON.stringify(old.messages)===body && old.sent)return {ok:true,note:'已下载过。若未同步，请用补交按钮'}
   const filename='AI-Memory/'+data.source+'-'+data.id+'-'+data.at+'.aimemory.json'
   const url='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data))
   await chrome.storage.local.set({[key]:{...data,sent:false}})
   const n=await chrome.downloads.download({url,filename,saveAs:false,conflictAction:'uniquify'})
   await chrome.storage.local.set({['job:'+n]:{key,at:data.at}})
   await finish(n)
-  return {ok:true,note:'已提交下载，请检查下载状态'}
+  return {ok:true,note:'已提交下载。桌面程序接收后同步，下载完成不代表已上云'}
 }
 async function finish(n){
   const k='job:'+n, job=(await chrome.storage.local.get(k))[k]
