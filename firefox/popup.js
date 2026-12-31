@@ -76,7 +76,7 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{
     if(f==='pdf'){
       await chrome.storage.local.set({printDoc:d})
       await chrome.tabs.create({url:chrome.runtime.getURL('print.html')})
-    }else await chrome.downloads.download({url,filename:d.source+'-'+d.id+'.'+f,saveAs:true})
+    }else await chrome.downloads.download({url,filename:archiveStem(d)+'.'+f,saveAs:true})
   }catch(e){note(e.message)}
 })
 init()

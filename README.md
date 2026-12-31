@@ -57,3 +57,8 @@ ChatGPT 通过主动粘贴和官方 ZIP 导入，Gemini 支持粘贴和网页采
 开发测试在项目根目录创建 work 子目录，执行 python sample.py。将 work/sample.json 放到 Linux 项目目录，执行 MEMORY_DB=sample.sqlite env/bin/python server.py ingest < sample.json 以及 env/bin/python test_mcp.py。Windows 测试脚本使用 work/mock-drive 和远程 sample.sqlite。
 
 
+## 文件命名（3.2）
+
+新版采用“本地日期 时间 - 平台 类型 - 主题”，例如 `2026-12-31 142530 - ChatGPT 历史 - 文献检索策略.md`。历史笔记优先使用首条带时间的消息，浏览器快照使用归档时间。批量导出的原始文件标明平台和会话数。无有效标题时，使用首条提问或粘贴文本的首行，最多 48 个字符。文件名可能显示对话中的敏感信息，分享前请核对。
+
+名称冲突时添加数字序号。笔记首行的 HTML 注释用于识别同一对话，请保留。后续更新沿用首次生成的笔记名。浏览器下载、手动导出及打印建议名称都遵循相同规则，打印时的最终名称取决于浏览器。升级时覆盖原扩展目录并重新加载，同时更新 Windows 连接程序（包含 naming.py）。其他安装中的旧文件不会被安装器批量改名。

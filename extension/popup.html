@@ -4,7 +4,7 @@ body{width:350px;margin:20px;color:#163439;background:#f6f8f6;font:14px/1.55 sys
 textarea,select{box-sizing:border-box;width:100%;padding:8px;border:1px solid #c7d5d3;border-radius:7px;font:inherit}#save{color:white;background:#096657}#title{width:100%;box-sizing:border-box;margin:6px 0}section{margin:8px 0}#list{max-height:95px}#settings p{margin:4px 0}
 </style>
 <h2>AI Memory Hub</h2>
-<small>3.1 · ChatGPT 手动粘贴或导入官方历史包</small>
+<small>3.2 · ChatGPT 手动粘贴或导入官方历史包</small>
 <section><select id="source"><option>ChatGPT</option><option>Gemini</option></select>
 <input id="title" placeholder="笔记标题（可选）">
 <textarea id="body" rows="3" placeholder="在这里按 Ctrl+V 粘贴复制的对话，可修改后保存"></textarea>
@@ -16,4 +16,4 @@ textarea,select{box-sizing:border-box;width:100%;padding:8px;border:1px solid #c
 <div id="list"></div>
 <section><b id="name">当前对话</b>
 <button data-f="md">Markdown</button> <button data-f="html">HTML</button> <button data-f="pdf">打印 / PDF</button> <button data-f="json">JSON</button></section>
-<script src="popup.js"></script></html>
+<script src="naming.js"></script><script src="popup.js"></script></html>

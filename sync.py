@@ -1,5 +1,6 @@
 import json,hashlib,re,zipfile,sys,time,os,subprocess,traceback
 from pathlib import Path
+from naming import stem,available
 from bridge import unpack, collect, publish
 from html.parser import HTMLParser
 def digest(b):return hashlib.sha256(b).hexdigest()
@@ -69,7 +70,9 @@ def sync(f,drive,vault=None):
                 if vault:publish(note,vault,stamp)
                 publish(note,drive/'Markdown',stamp)
         folder=drive/rows[0][0];folder.mkdir(parents=True,exist_ok=True)
-        dest=folder/(h+Path(n).suffix.lower())
+        snapshot_file=b.lstrip().startswith(b'{')
+        at=int(float(rows[0][4])*1000) if snapshot_file else int(f.stat().st_mtime*1000)
+        dest=available(folder,stem(rows,at,batch=not snapshot_file),Path(n).suffix.lower(),b)
         if not dest.exists():
             tmp=dest.with_suffix('.part');tmp.write_bytes(b);tmp.replace(dest)
         if digest(dest.read_bytes())!=h:raise IOError('Drive local copy mismatch')

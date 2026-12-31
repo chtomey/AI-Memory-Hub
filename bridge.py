@@ -1,6 +1,7 @@
 """Convert extension snapshots to a local vault, Drive archive and MCP queue."""
 import json, re, os, hashlib, time
 from pathlib import Path
+from naming import stem,available,note_path
 
 def unpack(data):
     src=data['source']
@@ -35,9 +36,9 @@ def markdown(rows):
 
 def publish(rows,vault,at):
     src,cid=rows[0][:2]
-    dest=vault/src/(cid+'.md')
+    dest,marker=note_path(vault/src,rows,at)
     if not dest.exists() or dest.stat().st_mtime_ns<=at*1000000:
-        atomic(dest,markdown(rows))
+        atomic(dest,marker+markdown(rows))
         os.utime(dest,ns=(at*1000000,at*1000000))
 
 def collect(root,vault,inbox,done):
@@ -52,10 +53,13 @@ def collect(root,vault,inbox,done):
             if (done/h).exists():
                 cache.touch()
                 continue
-            if (inbox/(h+'.json')).exists():continue
+
             data=json.loads(blob)
             rows=unpack(data)
-            publish(rows,vault,int(data['at']))
-            atomic(inbox/(h+'.json'),blob)
+            at=int(data['at'])
+            target=available(inbox,stem(rows,at),'.json',blob)
+            if target.exists():continue
+            publish(rows,vault,at)
+            atomic(target,blob)
         except Exception as err:
             print(time.ctime(),'browser import',type(err).__name__,flush=True)

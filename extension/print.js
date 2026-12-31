@@ -1,6 +1,6 @@
 chrome.storage.local.get('printDoc').then(({printDoc:d})=>{
   if(!d)return
-  document.title=d.title
+  document.title=archiveStem(d)
   const add=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;document.body.append(el)}
   add('h1',d.title)
   for(const m of d.messages){add('h2',m.role);add('article',m.text)}

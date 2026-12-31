@@ -1,3 +1,4 @@
+if(typeof importScripts==='function')importScripts('naming.js')
 const pending=new Map()
 async function archive(data,sender){
   const local=sender.url===chrome.runtime.getURL('popup.html')
@@ -9,7 +10,7 @@ async function archive(data,sender){
   const old=(await chrome.storage.local.get(key))[key]
   const body=JSON.stringify(data.messages)
   if(!local && old && JSON.stringify(old.messages)===body && old.sent)return {ok:true,note:'已下载过。若未同步，请用补交按钮'}
-  const filename='AI-Memory/'+data.source+'-'+data.id+'-'+data.at+'.aimemory.json'
+  const filename='AI-Memory/'+archiveStem(data)+'.aimemory.json'
   const url='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data))
   await chrome.storage.local.set({[key]:{...data,sent:false}})
   const n=await chrome.downloads.download({url,filename,saveAs:false,conflictAction:'uniquify'})

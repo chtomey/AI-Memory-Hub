@@ -4,6 +4,7 @@ $dir=Join-Path $env:LOCALAPPDATA AI-Memory-Hub
 if(!(Test-Path $Pythonw)){throw 'pythonw not found'}
 New-Item -ItemType Directory -Force -Path "$dir\Inbox" | Out-Null
 $running=Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -like "*$dir\sync.py*" }
+Copy-Item "$PSScriptRoot\naming.py" $dir
 Copy-Item "$PSScriptRoot\bridge.py" $dir
 Copy-Item "$PSScriptRoot\quick.py" $dir
 if(Test-Path "$dir\sync.py"){Copy-Item "$dir\sync.py" "$dir\sync.py.bak"}
