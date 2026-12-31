@@ -1,10 +1,33 @@
-# AI Memory Hub
+# AI Memory Hub · Browser Edition
 
-从 ChatGPT 和 Gemini 保存文本，在自己的 Linux 主机上运行中文语义检索和只读 MCP。GitHub 仅用于代码版本管理。
+在浏览器中收集获准保存的 ChatGPT 和 Gemini 文本，对话按平台和会话编号区分。浏览器支持本地关键词搜索、Markdown、HTML、JSON 和打印为 PDF。Windows 连接程序负责 Obsidian、Google Drive 和 Linux 上的语义搜索及只读 MCP。无需在扩展中提供模型 API 密钥。
 
-## 快速保存
+## 安装浏览器扩展
 
-复制网页或桌面客户端中的文字，按 Ctrl+Alt+M 或双击桌面 AI Memory。预览并编辑，选择 ChatGPT 或 Gemini 即可入队。Esc 取消。快捷方式只在打开时读取一次剪贴板。未选中的消息、图片、附件和历史分支不会自动补齐。每次提交视为独立文本快照，同来源完全相同的文本会合并。提示入队不代表已上传。热键冲突时直接双击快捷方式。
+1. 下载仓库 ZIP 并解压，长期保留目录。Edge 打开 edge://extensions，Chrome 或 Brave 打开 chrome://extensions，开启开发者模式，选择“加载解压缩的扩展”，指向 extension 文件夹。安装后刷新原有对话标签页。Firefox 在 about:debugging 的“此 Firefox”中临时加载 firefox/manifest.json，重启后需重载。Firefox 包未签名。修改 Chromium 源码后执行 python build_firefox.py 重新生成。
+2. 点扩展图标，可归档当前页，或一次处理所有已打开的受支持标签页。无需选中文字。自动归档按平台独立选择，默认关闭。页面变化停止约 3.5 秒后生成快照。确认有权自动处理后再开启。请遵守[平台条款](https://openai.com/policies/terms-of-use/)，个人版 ChatGPT 对自动提取有限制。软件内的确认不会授予平台许可。
+3. 浏览器搜索框检索两平台的本地最新快照。选中记录可导出，未选择时使用当前页。PDF 通过打印对话框选择“另存为 PDF”。扩展只提取已渲染文本，不保证复原代码样式、表格、图片、附件、未加载消息或其他分支。使用打印功能前先检查预览。
+4. 下载目录下的 AI-Memory 存放每次变更的 JSON。浏览器可能询问下载位置或多文件下载许可。对勾只表示下载完成。扩展无权查看 Drive 的云端状态。浏览器路径与默认 Windows 下载路径不同时，修改 local.json 中的 downloads 为实际 AI-Memory 子目录绝对路径，重启连接程序。
+
+## 数据与隐私
+
+- 仅在 chatgpt.com 和 gemini.google.com 运行内容脚本，使用 storage、unlimitedStorage 和 downloads。自动模式会涵盖相应站点所有符合条件的打开会话，包括不同登录账号。无痕模式请保持禁用。扩展不读取 Cookie 或私有接口，不遍历账号历史。历史记录可通过下文批量导入。桌面原生应用不在扩展作用范围内。
+- 不要把私人文件、聊天或本机配置放入源码目录。浏览器、下载文件、Inbox、Obsidian、Drive、服务器各有副本，未额外加密。从源站删除或关闭监听不会删除归档。扩展卸载前请备份需要保留的内容。自动导入信任专用目录中的格式匹配文件，请勿将不可信文件存入该目录。单个快照上限 64 MB。
+- Windows 默认把最新快照写入 Documents 下的 AI Memory Vault，在 Obsidian 里选择“打开本地仓库”并指定该目录。可在 local.json 设置 vault 为其他专用绝对路径。Markdown 以缩进的纯文本呈现聊天内容，避免把对话里的嵌入指令当成 Obsidian 指令执行。Drive 的 Markdown 目录保留最新笔记，原始 JSON 按内容哈希另存。仅打开某段长聊天时，最新笔记可能只含当前渲染段落。服务器保留已入库消息，新旧片段可能重复。
+- Windows 连接程序必须在线，Drive 桌面端必须能写入归档目录。SSH 失败时会在后续轮次重试。Linux 已索引的数据可以独立查询。桌面端只接收扩展下载的快照或下述导入包，不会自动读取浏览器数据库。
+
+## 设计参考
+
+六个独立项目提供功能参考，本项目未打包其源码或依赖它们运行。
+
+| 项目 | 参考方向 |
+|---|---|
+| [AI Chats Auto Save](https://github.com/zmc0081/AI-Chats-Auto-Save) | 变化检测、Drive 归档 |
+| [Kept](https://github.com/egroup-labs/kept) | 本地检索和 MCP |
+| [SyncNos](https://github.com/chiimagnus/SyncNos) | 多目标同步 |
+| [Brain](https://github.com/Aswanidev-vs/Brain) | Obsidian 笔记 |
+| [AI Chat Exporter](https://github.com/nuncaeslupus/ai-chat-exporter) | 会话导出 |
+| [Inkpour](https://github.com/tronicum/inkpour) | 跨浏览器、打印与多格式 |
 
 ## 初次安装
 
@@ -13,25 +36,11 @@
 3. 在 PowerShell 中执行 ./install.ps1 -HostAlias memory-server 。安装器会更新本项目监听脚本、注册登录启动并创建桌面快捷方式。升级前先等队列清空。自定义 Drive 路径可在安装后的 local.json 里添加 MEMORY_DRIVE 并重启监听。
 4. 按 mcp.json 示例配置客户端，将 memory-server 替换为相同 SSH 别名。
 
-## 可选的浏览器自动导入
-
-[AI Chats Auto Save](https://github.com/zmc0081/AI-Chats-Auto-Save) 的 README 描述了按窗口更新 Google Drive Markdown 的方案。第三方扩展独立运行，未捆绑、未审计、未实测。先确认平台条款和扩展权限适用。使用者自行连接后，确认 Drive 桌面端能看到 AI Chats Auto Save 下 ChatGPT 或 Gemini 文件夹中的 .md 文件，再运行以下 PowerShell 命令开启本地读取。
-
-    New-Item -ItemType File -Path "$env:LOCALAPPDATA\AI-Memory-Hub\enable-drive-import.flag"
-
-移走该标记文件即可停用导入。监听器每轮扫描上述两个目录的 Markdown，仅保存观察到的不同内容。若同一文件在两次同步之间连续覆盖，可能丢失中间版本。不同快照可能包含重复段落。此功能不覆盖原生桌面应用。大量文件会增加扫描耗时。扩展写入 Drive 后还需等桌面客户端同步。
-
-## 同类项目
-
-- [Kept](https://github.com/egroup-labs/kept) 的本地对话库和 MCP 接口可供参考。
-- [SyncNos](https://github.com/chiimagnus/SyncNos) 提供多平台剪藏和多目标同步。
-- [Brain](https://github.com/Aswanidev-vs/Brain) 将浏览器对话送入 Obsidian。
-
-## 日常操作
+## 历史导出包批量导入
 
 在 Windows 资源管理器地址栏输入 %LOCALAPPDATA%\AI-Memory-Hub\Inbox 。把 ChatGPT 官方导出 ZIP 和 Google Takeout ZIP 直接放进去。Google Takeout 选择“我的活动”下的 Gemini Apps，优先用 JSON。单独的 Gemini 文件名需包含 Gemini。不要放无关文件。登录后每 5 秒检查一次。已成功的包按哈希去重，失败会重试。原包保留在本地，请自行保管。首次大批量导入会花更长时间。
 
-查看 %LOCALAPPDATA%\AI-Memory-Hub\sync.log 。日志中 messages 是库中累计消息或活动数，pending 是未生成向量的片段数。Google Drive 桌面端将 G:\我的云端硬盘\AI-Memory 下的聊天 JSON 或 HTML 同步上云。脚本只核对本地挂载盘副本，云端完成情况看 Drive 客户端。没有新增官方导出时不会获取新增聊天。
+查看 %LOCALAPPDATA%\AI-Memory-Hub\sync.log 。日志中 messages 是库中累计消息或活动数，pending 是未生成向量的片段数。Google Drive 桌面端将 G:\我的云端硬盘\AI-Memory 下的聊天 JSON 或 HTML 同步上云。脚本只核对本地挂载盘副本，云端完成情况看 Drive 客户端。此路径独立于浏览器自动归档。
 
 ## 调用
 
@@ -44,4 +53,5 @@
 停用时在 shell:startup 移出 AI-Memory-Hub.lnk 并注销后重新登录。运行 codex mcp remove ai-memory 可解除 Codex 接入。以上操作均保留数据。恢复服务器时在 Linux 项目目录创建 python3 -m venv env 并用 env/bin/pip install -r requirements.txt 安装依赖，首次联网执行 env/bin/python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-zh-v1.5',cache_dir='models')"。用原始导出包重建时，先暂停监听，备份并移走本地 processed 目录，再恢复监听。不要把正式数据库连同私有对话提交到仓库。
 
 开发测试在项目根目录创建 work 子目录，执行 python sample.py。将 work/sample.json 放到 Linux 项目目录，执行 MEMORY_DB=sample.sqlite env/bin/python server.py ingest < sample.json 以及 env/bin/python test_mcp.py。Windows 测试脚本使用 work/mock-drive 和远程 sample.sqlite。
+
 

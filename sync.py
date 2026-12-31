@@ -1,5 +1,6 @@
 import json,hashlib,re,zipfile,sys,time,os,subprocess,traceback
 from pathlib import Path
+from bridge import unpack, collect, publish
 from html.parser import HTMLParser
 def digest(b):return hashlib.sha256(b).hexdigest()
 def key(x):return digest(str(x).encode())
@@ -22,6 +23,9 @@ def parse(name,b):
     if name.lower().endswith('.html'):
         p=Activity();p.feed(b.decode('utf-8-sig'));data=p.rows
     else:data=json.loads(b)
+    if isinstance(data,dict) and data.get('schema')=='aimh/1':
+        yield from unpack(data)
+        return
     if not isinstance(data,list):raise ValueError('expected list')
     for c in data:
         if 'mapping' in c:
@@ -56,13 +60,18 @@ def sync(f,drive):
         if not dest.exists():
             tmp=dest.with_suffix('.part');tmp.write_bytes(b);tmp.replace(dest)
         if digest(dest.read_bytes())!=h:raise IOError('Drive local copy mismatch')
+        if rows[0][1].startswith(('ChatGPT-','Gemini-')):
+            snapshot=json.loads(b)
+            if isinstance(snapshot,dict):publish(rows,drive/'Markdown',int(snapshot['at']))
         result=subprocess.run(['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=12',os.getenv('MEMORY_HOST','memory-server'),'cd ai-memory-hub && env/bin/python server.py ingest'],input=json.dumps(rows,ensure_ascii=False).encode(),check=True,creationflags=subprocess.CREATE_NO_WINDOW,capture_output=True,timeout=3600)
         print(time.ctime(),h,result.stdout.decode(),flush=True);count+=len(rows)
     if not count:raise ValueError('no supported messages')
 if __name__=='__main__':
     config=Path(__file__).with_name('local.json')
+    opts={}
     if config.exists():
-        for k,v in json.loads(config.read_text(encoding='utf-8-sig')).items():
+        opts=json.loads(config.read_text(encoding='utf-8-sig'))
+        for k,v in opts.items():
             if k in ('MEMORY_HOST','MEMORY_DRIVE'):os.environ[k]=v
     base=Path(__file__).resolve().parent
     sys.stderr=sys.stdout=open(base/'sync.log','a',encoding='utf-8',buffering=1)
@@ -70,7 +79,11 @@ if __name__=='__main__':
     inbox=base/'Inbox';inbox.mkdir(exist_ok=True)
     done=base/'processed';done.mkdir(exist_ok=True)
     from quick import scan, DRIVE
+    root=Path(opts.get('downloads',Path.home()/'Downloads'/'AI-Memory'))
+    vault=Path(opts.get('vault',Path.home()/'Documents'/'AI Memory Vault'))
     while True:
+        try:collect(root,vault,inbox,done)
+        except Exception:traceback.print_exc()
         if (base/'enable-drive-import.flag').exists():
             try:scan(DRIVE.parent/'AI Chats Auto Save',base)
             except Exception:traceback.print_exc()
