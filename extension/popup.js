@@ -70,8 +70,8 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{
     const d=chosen||await chrome.tabs.sendMessage((await chrome.tabs.query({active:true,currentWindow:true}))[0].id,'read')
     if(!d)return note('请打开对话或选择本地记录')
     const f=b.dataset.f
-    const md='# '+d.title+'\n\n'+d.messages.map(m=>'## '+m.role+'\n\n'+m.text).join('\n\n')
-    const html='<!doctype html><meta charset="utf-8"><title>'+esc(d.title)+'</title><style>body{font:16px/1.7 system-ui;max-width:800px;margin:6% auto;padding:20px;overflow-wrap:anywhere}article{white-space:pre-wrap}h2{color:#10655a;break-after:avoid}</style><h1>'+esc(d.title)+'</h1>'+d.messages.map(m=>'<h2>'+esc(m.role)+'</h2><article>'+esc(m.text)+'</article>').join('')
+    const md='# '+archiveStem(d)+'\n\n'+archiveDate(d)+'\n\n'+d.messages.map(m=>'## '+m.role+'\n\n'+m.text).join('\n\n')
+    const html='<!doctype html><meta charset="utf-8"><title>'+esc(archiveStem(d))+'</title><style>body{font:16px/1.7 system-ui;max-width:800px;margin:6% auto;padding:20px;overflow-wrap:anywhere}article{white-space:pre-wrap}h2{color:#10655a;break-after:avoid}</style><h1>'+esc(archiveStem(d))+'</h1><p>'+archiveDate(d)+'</p>'+d.messages.map(m=>'<h2>'+esc(m.role)+'</h2><article>'+esc(m.text)+'</article>').join('')
     const url=URL.createObjectURL(new Blob([f==='json'?JSON.stringify(d,null,2):f==='md'?md:html],{type:f==='md'?'text/markdown':f==='json'?'application/json':'text/html'}))
     if(f==='pdf'){
       await chrome.storage.local.set({printDoc:d})

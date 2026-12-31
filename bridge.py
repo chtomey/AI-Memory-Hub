@@ -1,7 +1,7 @@
 """Convert extension snapshots to a local vault, Drive archive and MCP queue."""
 import json, re, os, hashlib, time
 from pathlib import Path
-from naming import stem,available,note_path
+from naming import stem,available,note_path,date_label
 
 def unpack(data):
     src=data['source']
@@ -28,21 +28,21 @@ def atomic(path,body):
     tmp.write_bytes(body)
     tmp.replace(path)
 
-def markdown(rows):
+def markdown(rows,at):
     # Indent untrusted chat as literal text in Obsidian, including embeds.
     def literal(text):return '\n'.join('    '+line for line in text.splitlines())
-    return ('# '+rows[0][0]+'\n\n'+literal(rows[0][3])+'\n\n'+'\n\n'.join(
+    return ('# '+stem(rows,at)+'\n\n'+date_label(rows,at)+'\n\n'+'\n\n'.join(
         '## '+r[5]+'\n\n'+literal(r[-1]) for r in rows)+'\n').encode()
 
 def publish(rows,vault,at):
     src,cid=rows[0][:2]
     dest,marker=note_path(vault/src,rows,at)
     if not dest.exists() or dest.stat().st_mtime_ns<=at*1000000:
-        atomic(dest,marker+markdown(rows))
+        atomic(dest,marker+markdown(rows,at))
         os.utime(dest,ns=(at*1000000,at*1000000))
 
 def collect(root,vault,inbox,done):
-    for path in root.glob('*.aimemory*.json'):
+    for path in root.glob('*.json'):
         try:
             if path.is_symlink() or path.stat().st_size>64000000:continue
             st=path.stat()
@@ -55,6 +55,7 @@ def collect(root,vault,inbox,done):
                 continue
 
             data=json.loads(blob)
+            if not isinstance(data,dict) or data.get('schema')!='aimh/1':continue
             rows=unpack(data)
             at=int(data['at'])
             target=available(inbox,stem(rows,at),'.json',blob)

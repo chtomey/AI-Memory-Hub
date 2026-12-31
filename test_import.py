@@ -21,5 +21,5 @@ class ImportTests(unittest.TestCase):
             sync.sync(z,drive,vault)
             for base in (vault,drive/'Markdown'):
                 self.assertEqual(len(list(base.rglob('*.md'))),2)
-                self.assertIn(text,next(base.rglob('*粘贴*.md')).read_text(encoding='utf8'))
-                self.assertIn('original chat',next(base.rglob('*历史*.md')).read_text(encoding='utf8'))
+                self.assertIn(text,next(base.rglob('Example.md')).read_text(encoding='utf8'))
+                self.assertIn('original chat',next(base.rglob('original chat.md')).read_text(encoding='utf8'))

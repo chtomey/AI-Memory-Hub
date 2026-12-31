@@ -9,18 +9,22 @@ def topic(title, fallback):
     name=re.sub(r'(?i)^(?:google gemini|gemini|chatgpt)\s+[-–—·]\s+|\s+[-–—·]\s+(?:google gemini|gemini|chatgpt)$','',name)
     if name.lower() in ('','google gemini','gemini','chatgpt','new chat','untitled','新对话','新聊天','未命名','新的对话','gemini activity') or re.fullmatch('[a-fA-F0-9-]{16,}',name):
         name=clean(fallback.strip().split('\n')[0])
-    return name[:48].rstrip(' .') or '未命名对话'
+    if name==clean(fallback.strip().split('\n')[0]):
+        name=re.sub(r'^(?:你说|您说|You said|用户|请问|请帮我|帮我|我想了解|我想知道|请你)[：:，, ]*','',name)
+        name=re.split('[。！？；]',name)[0].strip()
+    name=name[:24].strip(' .-') or '未命名对话'
+    if re.match(r'(?i)^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)',name):name='_'+name
+    return name
+
+def date_label(rows,at):
+    stamp=next((float(r[4]) for r in rows if r[4] and float(r[4])>0),None)
+    history=rows[0][1].startswith('history-') and stamp is not None
+    return ('对话日期 ' if history else '归档日期 ')+time.strftime('%Y-%m-%d',time.localtime(stamp if history else at/1000))
 
 def stem(rows,at,*,batch=False):
-    src=rows[0][0]
-    kind='历史' if rows[0][1].startswith('history-') else '粘贴' if rows[0][5]=='transcript' else '对话'
-    if kind=='历史':
-        stamp=next((float(r[4]) for r in rows if r[4] and float(r[4])>0),at/1000)
-    else:stamp=at/1000
-    when=time.strftime('%Y-%m-%d %H%M%S',time.localtime(stamp))
-    if batch:return f'{when} - {src} - 历史合集（{len(set(r[1] for r in rows))} 条会话）'
+    if batch and len({r[1] for r in rows})>1:return '历史对话合集'
     first=next((r[6] for r in rows if r[5] in ('user','transcript')),rows[0][6])
-    return f'{when} - {src} {kind} - {topic(rows[0][3],first)}'
+    return topic(rows[0][3],first)
 
 def available(folder,name,suffix,blob=None):
     dest=folder/(name+suffix)
