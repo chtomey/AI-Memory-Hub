@@ -1,0 +1,1 @@
+{"mcpServers":{"ai-memory":{"command":"ssh","args":["-T","-o","BatchMode=yes","-o","ConnectTimeout=8","memory-server","cd ai-memory-hub && HF_HUB_OFFLINE=1 env/bin/python server.py"]}}}
